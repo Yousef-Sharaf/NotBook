@@ -1,0 +1,123 @@
+@if (auth.user(); as user) {
+  <div class="page nb-appear">
+    <nb-page-header title="Account" subtitle="Your profile, sign-in methods and security." />
+
+    <section class="nb-card" aria-labelledby="profile-title">
+      <h2 id="profile-title">Profile</h2>
+      <dl class="facts">
+        <div>
+          <dt>Display name</dt>
+          <dd>{{ user.displayName }}</dd>
+        </div>
+        <div>
+          <dt>Email</dt>
+          <dd class="email">
+            <span>{{ user.email }}</span>
+            @if (user.emailConfirmed) {
+              <span class="pill pill--ok"><mat-icon aria-hidden="true">verified</mat-icon>Confirmed</span>
+            } @else {
+              <span class="pill pill--warn"><mat-icon aria-hidden="true">schedule</mat-icon>Not confirmed</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Sign-in methods</dt>
+          <dd class="methods">
+            @if (user.hasPassword) {
+              <span class="pill"><mat-icon aria-hidden="true">password</mat-icon>Password</span>
+            }
+            @if (user.hasGoogle) {
+              <span class="pill"><mat-icon aria-hidden="true">account_circle</mat-icon>Google</span>
+            }
+          </dd>
+        </div>
+        @if (user.role === 'Admin') {
+          <div>
+            <dt>Role</dt>
+            <dd><span class="pill pill--ok">Administrator</span></dd>
+          </div>
+        }
+      </dl>
+
+      @if (!user.emailConfirmed) {
+        <div class="notice" role="status">
+          <p>Confirm your email to host sessions. Didn't get the email?</p>
+          <button mat-stroked-button type="button" (click)="resend()" [disabled]="resending()">
+            <nb-busy-label [busy]="resending()" busyText="Sending…">Resend confirmation</nb-busy-label>
+          </button>
+        </div>
+      }
+    </section>
+
+    <section class="nb-card" aria-labelledby="password-title">
+      <h2 id="password-title">Password</h2>
+      @if (user.hasPassword) {
+        <p class="nb-muted">Changing your password signs you out everywhere else.</p>
+        @if (passwordError(); as message) {
+          <div class="error" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ message }}</div>
+        }
+        <form [formGroup]="form" (ngSubmit)="changePassword()" novalidate class="password-form">
+          <!-- Lets password managers associate the change with the right account. -->
+          <input type="email" name="username" [value]="user.email" autocomplete="username" hidden readonly />
+          <mat-form-field appearance="outline">
+            <mat-label>Current password</mat-label>
+            <input matInput [type]="showPasswords() ? 'text' : 'password'" formControlName="currentPassword" autocomplete="current-password" />
+            <button mat-icon-button matSuffix type="button" (click)="showPasswords.set(!showPasswords())"
+              [attr.aria-label]="showPasswords() ? 'Hide passwords' : 'Show passwords'" [attr.aria-pressed]="showPasswords()">
+              <mat-icon>{{ showPasswords() ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            @if (form.controls.currentPassword.hasError('server')) {
+              <mat-error>{{ form.controls.currentPassword.getError('server') }}</mat-error>
+            } @else if (form.controls.currentPassword.hasError('required')) {
+              <mat-error>Enter your current password.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>New password</mat-label>
+            <input matInput [type]="showPasswords() ? 'text' : 'password'" formControlName="newPassword" autocomplete="new-password" aria-describedby="account-rules" />
+            @if (form.controls.newPassword.invalid) {
+              <mat-error>Your new password doesn't meet the requirements.</mat-error>
+            }
+          </mat-form-field>
+
+          <ul id="account-rules" class="rules" aria-label="Password requirements">
+            @for (rule of ruleState(); track rule.key) {
+              <li [class.met]="rule.met">
+                <mat-icon aria-hidden="true">{{ rule.met ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                {{ rule.label }}
+              </li>
+            }
+          </ul>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Confirm new password</mat-label>
+            <input matInput [type]="showPasswords() ? 'text' : 'password'" formControlName="confirm" autocomplete="new-password" />
+            @if (form.controls.confirm.hasError('mismatch')) {
+              <mat-error>Passwords don't match.</mat-error>
+            }
+          </mat-form-field>
+
+          <div class="actions">
+            <button mat-flat-button type="submit" [disabled]="changing()">
+              <nb-busy-label [busy]="changing()" busyText="Saving…">Change password</nb-busy-label>
+            </button>
+          </div>
+        </form>
+      } @else {
+        <p class="nb-muted">
+          You sign in with Google. To also sign in with a password, use
+          <a routerLink="/forgot-password">reset password</a> with your email to set one.
+        </p>
+      }
+    </section>
+
+    <section class="nb-card danger" aria-labelledby="security-title">
+      <h2 id="security-title">Security</h2>
+      <p class="nb-muted">Lost a device or used a shared computer? End every active sign-in at once.</p>
+      <button mat-stroked-button type="button" class="danger-button" (click)="logoutEverywhere()" [disabled]="signingOutAll()">
+        <nb-busy-label [busy]="signingOutAll()" busyText="Signing out…"><mat-icon>devices</mat-icon>Sign out everywhere</nb-busy-label>
+      </button>
+    </section>
+  </div>
+}

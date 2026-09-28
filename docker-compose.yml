@@ -1,0 +1,24 @@
+# Local: build from source and run the production image on http://localhost:8080.
+#   cp .env.example .env    # then set Jwt__SigningKey (and anything else you want)
+#   docker compose up --build
+#
+# For everyday development, `dotnet run` + `ng serve` (see README) is faster; this
+# file is for checking the real production build locally.
+services:
+  notbook:
+    build: .
+    image: notbook:local
+    ports:
+      - "8080:8080"
+    env_file: .env
+    environment:
+      # Local overrides: plain HTTP on localhost, no proxy in front.
+      App__PublicUrl: http://localhost:8080
+      ForwardedHeaders__Enabled: "false"
+      Https__Redirect: "false"
+    volumes:
+      - notbook-data:/data
+    restart: unless-stopped
+
+volumes:
+  notbook-data:

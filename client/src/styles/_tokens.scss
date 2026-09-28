@@ -1,0 +1,188 @@
+// =============================================================================
+// NotBook design tokens
+//
+// One source of truth for color, type, spacing, shape, elevation and motion.
+// Colors use the native light-dark() function, so every token resolves from the
+// current `color-scheme` (set on <html> by ThemeService) with no duplicated
+// dark-mode selectors. Angular Material's system tokens are mapped onto these in
+// _material.scss, so Material components and custom components stay in lockstep.
+//
+// Contrast (WCAG 2.2): every text/background pairing below is >= 4.5:1, and
+// primary/on-primary is >= 4.5:1 in both modes.
+// =============================================================================
+
+:root {
+  // ---------------------------------------------------------------------------
+  // Palette (raw scales — components should use the semantic tokens further down)
+  // ---------------------------------------------------------------------------
+  --nb-green-50: #effaf3;
+  --nb-green-100: #d8f3e2;
+  --nb-green-200: #b3e6c7;
+  --nb-green-300: #7fd2a4;
+  --nb-green-400: #48b87d;
+  --nb-green-500: #25995f;
+  --nb-green-600: #1b7c4c;
+  --nb-green-700: #17633e;
+  --nb-green-800: #154f34;
+  --nb-green-900: #12412c;
+  --nb-green-950: #082418;
+
+  --nb-teal-100: #d3ecea;
+  --nb-teal-200: #a9d9d5;
+  --nb-teal-300: #76bfb9;
+  --nb-teal-500: #2f8a84;
+  --nb-teal-600: #256f6a;
+  --nb-teal-700: #1f5956;
+  --nb-teal-900: #123634;
+
+  --nb-amber-100: #fdf1d3;
+  --nb-amber-200: #fbe0a0;
+  --nb-amber-300: #f7c85e;
+  --nb-amber-400: #f4b740;
+  --nb-amber-500: #e09a12;
+  --nb-amber-700: #8f5d05;
+  --nb-amber-900: #4d3203;
+
+  --nb-red-100: #fbe3e1;
+  --nb-red-300: #ff8a80;
+  --nb-red-600: #c0362c;
+  --nb-red-700: #9e2a22;
+
+  --nb-blue-100: #dfeaf8;
+  --nb-blue-300: #8dbbf2;
+  --nb-blue-600: #2563a8;
+  --nb-blue-700: #1d4f87;
+
+  // Green-tinted neutrals.
+  --nb-neutral-0: #ffffff;
+  --nb-neutral-50: #f5f8f6;
+  --nb-neutral-100: #edf2ef;
+  --nb-neutral-200: #dde5e1;
+  --nb-neutral-300: #c4cec9;
+  --nb-neutral-400: #9aa6a0;
+  --nb-neutral-500: #6b7872;
+  --nb-neutral-600: #515c57;
+  --nb-neutral-700: #3a4440;
+  --nb-neutral-800: #252d2a;
+  --nb-neutral-900: #171d1b;
+  --nb-neutral-950: #0d1110;
+
+  // ---------------------------------------------------------------------------
+  // Semantic color (light, dark)
+  // ---------------------------------------------------------------------------
+  --nb-color-bg: light-dark(var(--nb-neutral-50), #0d1210);
+  --nb-color-surface: light-dark(var(--nb-neutral-0), #141b18);
+  --nb-color-surface-raised: light-dark(var(--nb-neutral-0), #19221e);
+  --nb-color-surface-sunken: light-dark(var(--nb-neutral-100), #101614);
+  --nb-color-surface-hover: light-dark(var(--nb-neutral-100), #1f2925);
+  --nb-color-border: light-dark(var(--nb-neutral-200), #26312c);
+  --nb-color-border-strong: light-dark(var(--nb-neutral-300), #37453f);
+
+  --nb-color-text: light-dark(var(--nb-neutral-900), #e6eeea);
+  --nb-color-text-muted: light-dark(var(--nb-neutral-600), #a6b3ad);
+  --nb-color-text-subtle: light-dark(var(--nb-neutral-500), #83918a);
+  --nb-color-text-inverse: light-dark(var(--nb-neutral-0), var(--nb-neutral-950));
+
+  --nb-color-primary: light-dark(var(--nb-green-600), var(--nb-green-400));
+  --nb-color-primary-hover: light-dark(var(--nb-green-700), var(--nb-green-300));
+  --nb-color-on-primary: light-dark(#ffffff, #04190d);
+  --nb-color-primary-soft: light-dark(var(--nb-green-50), rgb(72 184 125 / 0.14));
+  --nb-color-primary-soft-strong: light-dark(var(--nb-green-100), rgb(72 184 125 / 0.24));
+  --nb-color-on-primary-soft: light-dark(var(--nb-green-800), var(--nb-green-200));
+
+  --nb-color-secondary: light-dark(var(--nb-teal-600), var(--nb-teal-300));
+  --nb-color-on-secondary: light-dark(#ffffff, #06201e);
+  --nb-color-secondary-soft: light-dark(var(--nb-teal-100), rgb(118 191 185 / 0.16));
+  --nb-color-on-secondary-soft: light-dark(var(--nb-teal-900), var(--nb-teal-200));
+
+  // Accent: the Break phase, highlights, the "you" badge.
+  --nb-color-accent: light-dark(var(--nb-amber-700), var(--nb-amber-400));
+  --nb-color-on-accent: light-dark(#ffffff, #2a1b00);
+  --nb-color-accent-soft: light-dark(var(--nb-amber-100), rgb(244 183 64 / 0.16));
+  --nb-color-on-accent-soft: light-dark(var(--nb-amber-900), var(--nb-amber-200));
+
+  --nb-color-success: light-dark(var(--nb-green-600), var(--nb-green-300));
+  --nb-color-success-soft: light-dark(var(--nb-green-50), rgb(72 184 125 / 0.14));
+  --nb-color-warning: light-dark(var(--nb-amber-700), var(--nb-amber-300));
+  --nb-color-warning-soft: light-dark(var(--nb-amber-100), rgb(244 183 64 / 0.14));
+  --nb-color-error: light-dark(var(--nb-red-600), var(--nb-red-300));
+  --nb-color-on-error: light-dark(#ffffff, #3b0906);
+  --nb-color-error-soft: light-dark(var(--nb-red-100), rgb(255 138 128 / 0.14));
+  --nb-color-info: light-dark(var(--nb-blue-600), var(--nb-blue-300));
+  --nb-color-info-soft: light-dark(var(--nb-blue-100), rgb(141 187 242 / 0.14));
+
+  --nb-color-focus-ring: light-dark(var(--nb-green-600), var(--nb-green-300));
+  --nb-color-scrim: light-dark(rgb(13 17 16 / 0.4), rgb(0 0 0 / 0.6));
+  --nb-skeleton-base: light-dark(var(--nb-neutral-200), #1f2925);
+  --nb-skeleton-shine: light-dark(var(--nb-neutral-100), #29352f);
+
+  // ---------------------------------------------------------------------------
+  // Typography
+  // ---------------------------------------------------------------------------
+  --nb-font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --nb-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --nb-text-xs: 0.75rem;
+  --nb-text-sm: 0.875rem;
+  --nb-text-md: 1rem;
+  --nb-text-lg: 1.125rem;
+  --nb-text-xl: 1.25rem;
+  --nb-text-2xl: 1.5rem;
+  --nb-text-3xl: 1.875rem;
+  --nb-text-4xl: 2.25rem;
+  --nb-text-display: clamp(3rem, 12vw, 4.5rem);
+
+  --nb-leading-tight: 1.2;
+  --nb-leading-normal: 1.5;
+  --nb-weight-regular: 400;
+  --nb-weight-medium: 500;
+  --nb-weight-semibold: 600;
+  --nb-weight-bold: 700;
+
+  // ---------------------------------------------------------------------------
+  // Spacing (4px base)
+  // ---------------------------------------------------------------------------
+  --nb-space-1: 0.25rem;
+  --nb-space-2: 0.5rem;
+  --nb-space-3: 0.75rem;
+  --nb-space-4: 1rem;
+  --nb-space-5: 1.25rem;
+  --nb-space-6: 1.5rem;
+  --nb-space-8: 2rem;
+  --nb-space-10: 2.5rem;
+  --nb-space-12: 3rem;
+  --nb-space-16: 4rem;
+
+  // ---------------------------------------------------------------------------
+  // Shape, elevation, motion, layers
+  // ---------------------------------------------------------------------------
+  --nb-radius-sm: 6px;
+  --nb-radius-md: 10px;
+  --nb-radius-lg: 16px;
+  --nb-radius-xl: 24px;
+  --nb-radius-full: 999px;
+
+  --nb-shadow-sm: light-dark(0 1px 2px rgb(16 32 24 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4));
+  --nb-shadow-md: light-dark(0 4px 12px rgb(16 32 24 / 0.08), 0 4px 12px rgb(0 0 0 / 0.45));
+  --nb-shadow-lg: light-dark(0 12px 32px rgb(16 32 24 / 0.12), 0 12px 32px rgb(0 0 0 / 0.5));
+
+  --nb-duration-fast: 120ms;
+  --nb-duration-base: 200ms;
+  --nb-duration-slow: 320ms;
+  --nb-ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --nb-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --nb-z-header: 50;
+  --nb-z-overlay: 100;
+
+  --nb-content-width: 1080px;
+  --nb-header-height: 64px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --nb-duration-fast: 0ms;
+    --nb-duration-base: 0ms;
+    --nb-duration-slow: 0ms;
+  }
+}

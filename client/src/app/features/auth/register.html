@@ -1,0 +1,95 @@
+@if (registeredEmail(); as email) {
+  <nb-auth-layout title="Check your inbox">
+    <div class="alert alert--success" role="status">
+      <mat-icon aria-hidden="true">mark_email_read</mat-icon>
+      <span>We sent a confirmation link to <strong>{{ email }}</strong>. Confirm it to start creating sessions.</span>
+    </div>
+    <p class="nb-muted small">You're signed in already — you can join sessions while you wait.</p>
+    <button mat-flat-button type="button" class="primary-action" (click)="continue()">Continue to NotBook</button>
+  </nb-auth-layout>
+} @else {
+  <nb-auth-layout
+    [title]="isUpgrade() ? 'Keep your progress' : 'Create your account'"
+    [subtitle]="isUpgrade()
+      ? 'Turn your guest profile into an account — your name and focus history come with you.'
+      : 'Host sessions, track your focus time, and pick up where you left off on any device.'"
+  >
+    @if (error(); as message) {
+      <div class="alert alert--error" role="alert">
+        <mat-icon aria-hidden="true">error</mat-icon>
+        <span>{{ message }}</span>
+      </div>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="form">
+      <mat-form-field appearance="outline">
+        <mat-label>Display name</mat-label>
+        <input matInput formControlName="displayName" maxlength="32" autocomplete="nickname" />
+        <mat-hint>Shown to others in your sessions.</mat-hint>
+        @if (form.controls.displayName.hasError('required')) {
+          <mat-error>Choose a display name.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" autocomplete="email" inputmode="email" />
+        @if (form.controls.email.hasError('required')) {
+          <mat-error>Enter your email.</mat-error>
+        } @else if (form.controls.email.hasError('email')) {
+          <mat-error>That doesn't look like an email address.</mat-error>
+        } @else if (form.controls.email.hasError('taken')) {
+          <mat-error>An account with this email already exists.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Password</mat-label>
+        <input
+          matInput
+          [type]="showPassword() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="new-password"
+          aria-describedby="password-rules"
+        />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          (click)="showPassword.set(!showPassword())"
+          [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+          [attr.aria-pressed]="showPassword()"
+        >
+          <mat-icon>{{ showPassword() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        @if (form.controls.password.hasError('required')) {
+          <mat-error>Choose a password.</mat-error>
+        } @else if (form.controls.password.hasError('passwordPolicy')) {
+          <mat-error>Your password doesn't meet the requirements below.</mat-error>
+        }
+      </mat-form-field>
+
+      <ul id="password-rules" class="rules" aria-label="Password requirements">
+        @for (rule of ruleState(); track rule.key) {
+          <li [class.met]="rule.met">
+            <mat-icon aria-hidden="true">{{ rule.met ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+            {{ rule.label }}<span class="nb-visually-hidden">{{ rule.met ? ' — met' : ' — not met yet' }}</span>
+          </li>
+        }
+      </ul>
+
+      <button mat-flat-button type="submit" class="primary-action" [disabled]="busy()">
+        <nb-busy-label [busy]="busy()" busyText="Creating account…">
+          {{ isUpgrade() ? 'Create account & keep progress' : 'Create account' }}
+        </nb-busy-label>
+      </button>
+    </form>
+
+    @if (config().googleClientId; as clientId) {
+      <div class="divider"><span>or</span></div>
+      <nb-google-button [clientId]="clientId" text="signup_with" (credential)="google($event)" />
+    }
+
+    <div footer>Already have an account? <a routerLink="/login">Sign in</a></div>
+  </nb-auth-layout>
+}

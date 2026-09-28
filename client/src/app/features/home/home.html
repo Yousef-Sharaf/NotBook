@@ -1,0 +1,131 @@
+@if (auth.user(); as user) {
+  <section class="nb-appear" aria-labelledby="welcome">
+    <div class="welcome">
+      <div>
+        <h1 id="welcome">Welcome back, {{ user.displayName }}</h1>
+        <p class="nb-muted">Pick up a session or start a new one.</p>
+      </div>
+      <div class="nb-cluster">
+        @if (auth.isAccount()) {
+          <a mat-flat-button routerLink="/create"><mat-icon>add</mat-icon>New session</a>
+        }
+        <a mat-stroked-button routerLink="/join"><mat-icon>login</mat-icon>Join by code</a>
+      </div>
+    </div>
+
+    @if (currentSession(); as current) {
+      <div class="current" role="status">
+        <span class="pulse" aria-hidden="true"></span>
+        <div class="current-text">
+          <strong>You're still in a session</strong>
+          <span class="nb-muted">Code <code>{{ current.joinCode }}</code></span>
+        </div>
+        <div class="nb-cluster">
+          <button mat-flat-button type="button" (click)="rejoin()">Rejoin</button>
+          <button mat-button type="button" (click)="leave()">Leave</button>
+        </div>
+      </div>
+    }
+
+    <div class="nb-grid counters" aria-label="Live activity">
+      <nb-stat-card icon="public" [value]="presence.online()" label="people online now" />
+      <nb-stat-card icon="timer" tone="accent" [value]="presence.inSession()" label="focusing in a session" />
+    </div>
+
+    @if (auth.isGuest()) {
+      <div class="nb-card upsell">
+        <mat-icon aria-hidden="true">workspace_premium</mat-icon>
+        <div>
+          <h2>Keep your progress</h2>
+          <p class="nb-muted">
+            Create a free account to host your own sessions and track your focus time. Your guest name comes with you.
+          </p>
+        </div>
+        <a mat-flat-button routerLink="/register" [queryParams]="{ upgrade: 1 }">Create account</a>
+      </div>
+    }
+
+    @if (auth.isAccount()) {
+      <section class="nb-card recent" aria-labelledby="recent-title">
+        <div class="recent-head">
+          <h2 id="recent-title">Your recent sessions</h2>
+          <a routerLink="/stats">View focus history</a>
+        </div>
+
+        @if (recentError(); as message) {
+          <nb-error-state [message]="message" (retry)="loadRecent()" />
+        } @else if (recent(); as items) {
+          @if (items.length === 0) {
+            <nb-empty-state
+              icon="event_available"
+              title="No sessions yet"
+              description="Sessions you host show up here, so you can find their codes again."
+            >
+              <a mat-stroked-button routerLink="/create">Create your first session</a>
+            </nb-empty-state>
+          } @else {
+            <ul class="session-list">
+              @for (s of items; track s.id) {
+                <li>
+                  <div class="session-main">
+                    <span class="session-name">{{ s.name || 'Untitled session' }}</span>
+                    <span class="nb-muted small">
+                      {{ s.workDuration }}/{{ s.breakDuration }} min · {{ s.createdAt | date: 'mediumDate' }}
+                    </span>
+                  </div>
+                  @if (s.isActive) {
+                    <span class="badge badge--live">Live</span>
+                    <a mat-button [routerLink]="['/session', s.joinCode]" [attr.aria-label]="'Open session ' + s.joinCode">
+                      <code>{{ s.joinCode }}</code>
+                    </a>
+                  } @else {
+                    <span class="badge">Ended</span>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        } @else {
+          <div aria-busy="true">
+            <span class="nb-visually-hidden" role="status">Loading your sessions</span>
+            <nb-skeleton height="44px" [lines]="3" />
+          </div>
+        }
+      </section>
+    }
+  </section>
+} @else {
+  <section class="hero nb-appear" aria-labelledby="hero-title">
+    <span class="eyebrow"><mat-icon aria-hidden="true">eco</mat-icon>Focus together</span>
+    <h1 id="hero-title">Shared Pomodoro sessions that keep everyone in sync.</h1>
+    <p class="lead nb-muted">
+      Start a session, share a short join code, and work and rest on the same timer — wherever everyone is.
+    </p>
+    <div class="nb-cluster hero-actions">
+      <a mat-flat-button routerLink="/register">Create a free account</a>
+      <a mat-stroked-button routerLink="/join">I have a code</a>
+    </div>
+    <p class="nb-muted small live">
+      <span class="pulse" aria-hidden="true"></span>
+      {{ presence.online() }} online · {{ presence.inSession() }} focusing right now
+    </p>
+  </section>
+
+  <section class="nb-grid features" aria-label="Features">
+    <div class="nb-card feature">
+      <mat-icon aria-hidden="true">sync</mat-icon>
+      <h2>Always in sync</h2>
+      <p class="nb-muted">The server keeps time, so every screen flips from work to break at the same moment.</p>
+    </div>
+    <div class="nb-card feature">
+      <mat-icon aria-hidden="true">group</mat-icon>
+      <h2>Up to 20 people</h2>
+      <p class="nb-muted">Hosts can pause, skip, adjust durations, and hand off automatically if they drop out.</p>
+    </div>
+    <div class="nb-card feature">
+      <mat-icon aria-hidden="true">insights</mat-icon>
+      <h2>Track your focus</h2>
+      <p class="nb-muted">Every completed work phase counts toward your personal focus history.</p>
+    </div>
+  </section>
+}

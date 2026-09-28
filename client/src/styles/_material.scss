@@ -1,0 +1,77 @@
+@use '@angular/material' as mat;
+
+// Angular Material (M3) themed from the green design tokens.
+// `theme-type: color-scheme` makes Material emit light-dark() values too, so the
+// same `color-scheme` switch that drives _tokens.scss drives Material. The overrides
+// then pin Material's key system colors to our tokens exactly.
+html {
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$green-palette,
+        tertiary: mat.$orange-palette,
+        theme-type: color-scheme,
+      ),
+      typography: (
+        plain-family: var(--nb-font-sans),
+        brand-family: var(--nb-font-sans),
+      ),
+      density: 0,
+    )
+  );
+
+  @include mat.theme-overrides(
+    (
+      primary: var(--nb-color-primary),
+      on-primary: var(--nb-color-on-primary),
+      primary-container: var(--nb-color-primary-soft-strong),
+      on-primary-container: var(--nb-color-on-primary-soft),
+      secondary: var(--nb-color-secondary),
+      on-secondary: var(--nb-color-on-secondary),
+      secondary-container: var(--nb-color-secondary-soft),
+      on-secondary-container: var(--nb-color-on-secondary-soft),
+      tertiary: var(--nb-color-accent),
+      on-tertiary: var(--nb-color-on-accent),
+      tertiary-container: var(--nb-color-accent-soft),
+      on-tertiary-container: var(--nb-color-on-accent-soft),
+      error: var(--nb-color-error),
+      on-error: var(--nb-color-on-error),
+      error-container: var(--nb-color-error-soft),
+      background: var(--nb-color-bg),
+      on-background: var(--nb-color-text),
+      surface: var(--nb-color-surface),
+      on-surface: var(--nb-color-text),
+      on-surface-variant: var(--nb-color-text-muted),
+      surface-container-lowest: var(--nb-color-surface),
+      surface-container-low: var(--nb-color-surface-raised),
+      surface-container: var(--nb-color-surface-raised),
+      surface-container-high: var(--nb-color-surface-hover),
+      surface-container-highest: var(--nb-color-surface-hover),
+      outline: var(--nb-color-border-strong),
+      outline-variant: var(--nb-color-border),
+      corner-extra-small: var(--nb-radius-sm),
+      corner-small: var(--nb-radius-sm),
+      corner-medium: var(--nb-radius-md),
+      corner-large: var(--nb-radius-lg),
+      corner-extra-large: var(--nb-radius-xl),
+    )
+  );
+}
+
+// Buttons: slightly squarer than M3's full pill, matching the card radii.
+:root {
+  @include mat.button-overrides(
+    (
+      filled-container-shape: var(--nb-radius-md),
+      outlined-container-shape: var(--nb-radius-md),
+      text-container-shape: var(--nb-radius-md),
+      protected-container-shape: var(--nb-radius-md),
+    )
+  );
+  @include mat.card-overrides(
+    (
+      outlined-container-shape: var(--nb-radius-lg),
+      elevated-container-shape: var(--nb-radius-lg),
+    )
+  );
+}

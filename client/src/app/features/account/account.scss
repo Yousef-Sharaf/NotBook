@@ -1,0 +1,87 @@
+.page {
+  display: grid;
+  gap: var(--nb-space-5);
+  max-width: 720px;
+  margin-inline: auto;
+
+  nb-page-header { margin-bottom: 0; }
+  h2 { font-size: var(--nb-text-lg); }
+}
+
+.facts {
+  display: grid;
+  gap: var(--nb-space-4);
+  margin: 0;
+
+  dt { font-size: var(--nb-text-sm); color: var(--nb-color-text-muted); }
+  dd { margin: var(--nb-space-1) 0 0; }
+}
+
+.email,
+.methods {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nb-space-2);
+  overflow-wrap: anywhere;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--nb-space-1);
+  padding: 2px var(--nb-space-2);
+  border-radius: var(--nb-radius-full);
+  background: var(--nb-color-surface-sunken);
+  font-size: var(--nb-text-xs);
+  font-weight: var(--nb-weight-semibold);
+
+  mat-icon { font-size: 16px; width: 16px; height: 16px; }
+  &--ok { background: var(--nb-color-success-soft); color: var(--nb-color-success); }
+  &--warn { background: var(--nb-color-warning-soft); color: var(--nb-color-warning); }
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nb-space-3);
+  margin-top: var(--nb-space-5);
+  padding: var(--nb-space-4);
+  border-radius: var(--nb-radius-md);
+  background: var(--nb-color-warning-soft);
+
+  p { margin: 0; }
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: var(--nb-space-2);
+  padding: var(--nb-space-3) var(--nb-space-4);
+  margin-bottom: var(--nb-space-4);
+  border-radius: var(--nb-radius-md);
+  background: var(--nb-color-error-soft);
+  color: var(--nb-color-error);
+  font-size: var(--nb-text-sm);
+}
+
+.password-form { max-width: 440px; }
+
+.rules {
+  list-style: none;
+  margin: calc(-1 * var(--nb-space-1)) 0 var(--nb-space-5);
+  padding: 0;
+  display: grid;
+  gap: var(--nb-space-1);
+  font-size: var(--nb-text-sm);
+  color: var(--nb-color-text-muted);
+
+  li { display: flex; align-items: center; gap: var(--nb-space-2); }
+  mat-icon { font-size: 18px; width: 18px; height: 18px; }
+  .met { color: var(--nb-color-success); }
+}
+
+.danger { border-color: color-mix(in srgb, var(--nb-color-error) 35%, var(--nb-color-border)); }
+.danger-button { color: var(--nb-color-error); }

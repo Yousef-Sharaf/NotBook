@@ -1,0 +1,133 @@
+<div class="nb-visually-hidden" aria-live="polite" aria-atomic="true">{{ announcement() }}</div>
+
+@if (joining()) {
+  <div class="layout" aria-busy="true">
+    <span class="nb-visually-hidden" role="status">Joining session</span>
+    <div class="nb-card"><nb-skeleton height="2rem" width="50%" /></div>
+    <div class="nb-card timer-card"><nb-skeleton width="240px" height="240px" radius="50%" /></div>
+    <div class="nb-card"><nb-skeleton height="40px" [lines]="3" /></div>
+  </div>
+} @else if (joinError(); as message) {
+  <div class="nb-card narrow">
+    <nb-error-state title="Couldn't join this session" [message]="message" (retry)="attemptJoin()" />
+    <div class="nb-cluster center"><a mat-button routerLink="/join">Enter a different code</a></div>
+  </div>
+} @else if (hub.removal()?.reason === 'Kicked') {
+  <div class="nb-card narrow center" role="alert">
+    <div class="kicked-icon" aria-hidden="true"><mat-icon>person_remove</mat-icon></div>
+    <h1 class="h2">You were removed by the host</h1>
+    <p class="nb-muted">You can rejoin with the same code if that was a mistake.</p>
+    <div class="nb-cluster center">
+      <button mat-flat-button type="button" (click)="attemptJoin()">Rejoin</button>
+      <a mat-stroked-button routerLink="/">Go home</a>
+    </div>
+  </div>
+} @else if (hub.state(); as state) {
+  <div class="layout nb-appear">
+    <header class="nb-card head">
+      <div class="head-text">
+        <h1>{{ state.name || 'Untitled session' }}</h1>
+        <span class="nb-muted">{{ state.workMinutes }} min work · {{ state.breakMinutes }} min break</span>
+      </div>
+      <div class="share">
+        <span class="nb-visually-hidden">Join code</span>
+        <code class="code">{{ state.joinCode }}</code>
+        <button mat-icon-button type="button" (click)="copy('code', state)" matTooltip="Copy code" aria-label="Copy join code">
+          <mat-icon>{{ copied() === 'code' ? 'check' : 'content_copy' }}</mat-icon>
+        </button>
+        <button mat-icon-button type="button" (click)="copy('link', state)" matTooltip="Copy invite link" aria-label="Copy invite link">
+          <mat-icon>{{ copied() === 'link' ? 'check' : 'link' }}</mat-icon>
+        </button>
+      </div>
+    </header>
+
+    <section class="nb-card timer-card" [attr.data-phase]="state.timer.phase" aria-label="Timer">
+      <div class="ring" role="timer" [attr.aria-label]="state.timer.phase + ' phase, ' + remainingLabel() + ' remaining'">
+        <svg viewBox="0 0 240 240" aria-hidden="true">
+          <circle class="track" cx="120" cy="120" [attr.r]="ringRadius" />
+          <circle
+            class="bar"
+            cx="120"
+            cy="120"
+            [attr.r]="ringRadius"
+            [attr.stroke-dasharray]="ringCircumference"
+            [attr.stroke-dashoffset]="ringOffset()"
+          />
+        </svg>
+        <div class="ring-center" aria-hidden="true">
+          <span class="phase">
+            <mat-icon>{{ state.timer.phase === 'Work' ? 'psychiatry' : 'local_cafe' }}</mat-icon>
+            {{ state.timer.phase }}
+          </span>
+          <span class="time">{{ remainingLabel() }}</span>
+          <span class="status" [class.paused]="!state.timer.isRunning">{{ state.timer.isRunning ? 'Running' : 'Paused' }}</span>
+        </div>
+      </div>
+
+      @if (isHost()) {
+        <div class="controls" role="group" aria-label="Host controls">
+          <button mat-flat-button type="button" class="primary" (click)="toggleStartPause(state)" [disabled]="pending() !== null">
+            <mat-icon>{{ state.timer.isRunning ? 'pause' : 'play_arrow' }}</mat-icon>
+            {{ state.timer.isRunning ? 'Pause' : 'Start' }}
+          </button>
+          <button mat-stroked-button type="button" (click)="skip()" [disabled]="pending() !== null">
+            <mat-icon>skip_next</mat-icon>Skip
+          </button>
+          <button mat-stroked-button type="button" (click)="reset()" [disabled]="pending() !== null">
+            <mat-icon>restart_alt</mat-icon>Reset
+          </button>
+          <button mat-stroked-button type="button" (click)="openEditDurations(state)" [disabled]="pending() !== null">
+            <mat-icon>tune</mat-icon>Durations
+          </button>
+        </div>
+      } @else {
+        <p class="nb-muted small">Only the host can control the timer.</p>
+      }
+    </section>
+
+    <section class="nb-card people" aria-labelledby="people-title">
+      <h2 id="people-title">
+        Participants
+        <span class="count">{{ connectedCount() }}/{{ state.participants.length }} online</span>
+      </h2>
+      <ul>
+        @for (p of state.participants; track p.userId) {
+          <li [class.away]="!p.isConnected">
+            <span class="dot" [class.on]="p.isConnected" aria-hidden="true"></span>
+            <span class="name">
+              {{ p.displayName }}
+              @if (p.userId === myUserId()) {
+                <span class="nb-muted">(you)</span>
+              }
+            </span>
+            @if (p.isHost) {
+              <span class="tag">Host</span>
+            }
+            @if (!p.isConnected) {
+              <span class="nb-muted small">Reconnecting…</span>
+            }
+            @if (isHost() && p.userId !== myUserId()) {
+              <button
+                mat-icon-button
+                type="button"
+                (click)="kick(p.userId, p.displayName)"
+                matTooltip="Remove from session"
+                [attr.aria-label]="'Remove ' + p.displayName"
+              >
+                <mat-icon>person_remove</mat-icon>
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    </section>
+
+    <div>
+      <button mat-button type="button" class="leave" (click)="leave()"><mat-icon>logout</mat-icon>Leave session</button>
+    </div>
+  </div>
+} @else {
+  <div class="nb-card narrow">
+    <nb-error-state title="You're not in this session" message="The connection dropped or the session ended." (retry)="attemptJoin()" />
+  </div>
+}

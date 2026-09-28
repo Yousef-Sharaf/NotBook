@@ -1,0 +1,177 @@
+# =============================================================================
+# NotBook — Git Ignore Configuration
+# Comprehensive ignore rules for .NET 10, Angular 22, Node.js, Docker, & IDEs
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# 1. .NET & C# Build Artifacts
+# -----------------------------------------------------------------------------
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+build/
+bin/
+obj/
+artifacts/
+
+# NuGet & Package Restoration
+packages/
+!**/packages/build/
+*.nupkg
+*.snupkg
+*.nuget.props
+*.nuget.targets
+project.lock.json
+project.assets.json
+
+# Roslyn & Analyzer Caches
+*.GeneratedMSBuildEditorConfig.editorconfig
+*.AssemblyInfoInputs.cache
+*.assets.cache
+
+# -----------------------------------------------------------------------------
+# 2. Frontend / Node.js & Angular (client/)
+# -----------------------------------------------------------------------------
+node_modules/
+client/node_modules/
+dist/
+client/dist/
+.angular/
+client/.angular/
+.sass-cache/
+
+# Node Logs & Package Manager Dumps
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# -----------------------------------------------------------------------------
+# 3. Target Distribution & Web Assets
+# -----------------------------------------------------------------------------
+# Docker and release builds publish Angular into the backend wwwroot.
+# Ignore generated web assets, but keep .gitkeep so directory exists in git.
+NotBook.Solution/NotBook.APIs/wwwroot/*
+!NotBook.Solution/NotBook.APIs/wwwroot/.gitkeep
+
+# -----------------------------------------------------------------------------
+# 4. Database & Persistent Volume State
+# -----------------------------------------------------------------------------
+# SQLite development databases & write-ahead log files
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+
+# Local mounted data directory (if mounted directly to host)
+/data/
+data/
+
+# -----------------------------------------------------------------------------
+# 5. Secrets, Credentials & Local Environment Files
+# -----------------------------------------------------------------------------
+# Never commit environment secret files. The template .env.example IS committed.
+.env
+.env.*
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+!.env.example
+!.env.template
+
+# Certificates, Keys & Private Credentials
+*.pfx
+*.p12
+*.pem
+*.key
+*.cer
+*.crt
+*.pubxml
+*.pubxml.user
+
+# Local ASP.NET Core overrides
+appsettings.Local.json
+appsettings.*.local.json
+secrets.json
+
+# -----------------------------------------------------------------------------
+# 6. Testing, Code Coverage & CI Artifacts
+# -----------------------------------------------------------------------------
+test-results/
+TestResults/
+coverage/
+.nyc_output/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# -----------------------------------------------------------------------------
+# 7. Runtime Logs, Crash Dumps & Backups
+# -----------------------------------------------------------------------------
+*.log
+logs/
+*.dmp
+*.crash
+*.stackdump
+*.bak
+*.tgz
+*.tar.gz
+backup/
+backups/
+
+# -----------------------------------------------------------------------------
+# 8. IDEs & Developer Tools
+# -----------------------------------------------------------------------------
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosv
+*.userprefs
+*.sln.docstates
+
+# Visual Studio Code
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+.history/
+
+# JetBrains (Rider, WebStorm, etc.)
+.idea/
+*.DotSettings.user
+*.iml
+*.iws
+
+# -----------------------------------------------------------------------------
+# 9. Operating System Artifacts
+# -----------------------------------------------------------------------------
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+.directory
+.fuse_hidden*
+
+# -----------------------------------------------------------------------------
+# 10. Docker Local Overrides
+# -----------------------------------------------------------------------------
+docker-compose.override.yml
+docker-compose.local.yml

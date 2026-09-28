@@ -1,0 +1,45 @@
+.totals {
+  margin-bottom: var(--nb-space-6);
+}
+
+.history-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nb-space-4);
+  margin-bottom: var(--nb-space-4);
+
+  h2 { font-size: var(--nb-text-lg); margin: 0; }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nb-space-2);
+
+  mat-form-field { width: 160px; }
+}
+
+.table-wrap {
+  overflow-x: auto;
+  transition: opacity var(--nb-duration-fast) var(--nb-ease-out);
+
+  &.loading { opacity: 0.55; }
+}
+
+table {
+  width: 100%;
+  min-width: 480px;
+  background: transparent;
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+mat-paginator {
+  background: transparent;
+}

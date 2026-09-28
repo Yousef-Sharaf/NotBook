@@ -1,0 +1,240 @@
+@use 'styles/tokens';
+@use 'styles/material';
+
+// -----------------------------------------------------------------------------
+// Theme switching. ThemeService (and public/theme-init.js, before first paint)
+// sets data-theme on <html>; every token resolves through light-dark().
+// -----------------------------------------------------------------------------
+html {
+  color-scheme: light;
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+html[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--nb-color-bg);
+  color: var(--nb-color-text);
+  font-family: var(--nb-font-sans);
+  font-size: var(--nb-text-md);
+  line-height: var(--nb-leading-normal);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color var(--nb-duration-base) var(--nb-ease-out), color var(--nb-duration-base) var(--nb-ease-out);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0 0 var(--nb-space-3);
+  line-height: var(--nb-leading-tight);
+  font-weight: var(--nb-weight-semibold);
+  letter-spacing: -0.01em;
+}
+
+h1 { font-size: var(--nb-text-3xl); }
+h2 { font-size: var(--nb-text-2xl); }
+h3 { font-size: var(--nb-text-xl); }
+
+p {
+  margin: 0 0 var(--nb-space-3);
+}
+
+a {
+  color: var(--nb-color-primary);
+  text-underline-offset: 3px;
+
+  &:hover {
+    color: var(--nb-color-primary-hover);
+  }
+}
+
+code,
+.nb-mono {
+  font-family: var(--nb-font-mono);
+}
+
+::selection {
+  background: var(--nb-color-primary-soft-strong);
+}
+
+// One consistent, highly visible focus indicator — only for keyboard focus.
+:focus-visible {
+  outline: 3px solid var(--nb-color-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--nb-radius-sm);
+}
+
+// -----------------------------------------------------------------------------
+// Accessibility helpers
+// -----------------------------------------------------------------------------
+.nb-visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.nb-skip-link {
+  position: absolute;
+  left: var(--nb-space-4);
+  top: -100px;
+  z-index: calc(var(--nb-z-overlay) + 1);
+  padding: var(--nb-space-2) var(--nb-space-4);
+  background: var(--nb-color-primary);
+  color: var(--nb-color-on-primary);
+  border-radius: var(--nb-radius-md);
+  font-weight: var(--nb-weight-semibold);
+  text-decoration: none;
+
+  &:focus {
+    top: var(--nb-space-3);
+    color: var(--nb-color-on-primary);
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Layout primitives
+// -----------------------------------------------------------------------------
+.nb-container {
+  width: 100%;
+  max-width: var(--nb-content-width);
+  margin-inline: auto;
+  padding-inline: var(--nb-space-4);
+
+  @media (min-width: 768px) {
+    padding-inline: var(--nb-space-6);
+  }
+}
+
+.nb-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nb-space-4);
+}
+
+.nb-cluster {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--nb-space-3);
+}
+
+.nb-grid {
+  display: grid;
+  gap: var(--nb-space-4);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+
+.nb-full-width {
+  width: 100%;
+}
+
+.nb-muted {
+  color: var(--nb-color-text-muted);
+}
+
+// A plain surface card, for places a full mat-card is overkill.
+.nb-card {
+  background: var(--nb-color-surface);
+  border: 1px solid var(--nb-color-border);
+  border-radius: var(--nb-radius-lg);
+  box-shadow: var(--nb-shadow-sm);
+  padding: var(--nb-space-5);
+
+  @media (min-width: 768px) {
+    padding: var(--nb-space-6);
+  }
+}
+
+// Material form fields fill their column by default.
+mat-form-field {
+  width: 100%;
+}
+
+// -----------------------------------------------------------------------------
+// Toasts (ToastService panel classes)
+// -----------------------------------------------------------------------------
+.mat-mdc-snack-bar-container {
+  &.nb-toast {
+    --mdc-snackbar-container-shape: var(--nb-radius-md);
+    --mat-snack-bar-button-color: currentColor;
+  }
+
+  &.nb-toast--success {
+    --mdc-snackbar-container-color: var(--nb-green-800);
+    --mdc-snackbar-supporting-text-color: #ffffff;
+  }
+
+  &.nb-toast--error {
+    --mdc-snackbar-container-color: var(--nb-red-700);
+    --mdc-snackbar-supporting-text-color: #ffffff;
+  }
+
+  &.nb-toast--warning {
+    --mdc-snackbar-container-color: var(--nb-amber-900);
+    --mdc-snackbar-supporting-text-color: #ffffff;
+  }
+
+  &.nb-toast--info {
+    --mdc-snackbar-container-color: var(--nb-neutral-800);
+    --mdc-snackbar-supporting-text-color: #ffffff;
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Motion: route changes cross-fade via the View Transitions API (Angular router
+// `withViewTransitions`). Disabled entirely for reduced-motion users.
+// -----------------------------------------------------------------------------
+@keyframes nb-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes nb-fade-out {
+  to { opacity: 0; }
+}
+
+::view-transition-old(root) {
+  animation: nb-fade-out var(--nb-duration-fast) var(--nb-ease-in-out) both;
+}
+
+::view-transition-new(root) {
+  animation: nb-fade-in var(--nb-duration-base) var(--nb-ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.nb-appear {
+  animation: nb-fade-in var(--nb-duration-slow) var(--nb-ease-out) both;
+}

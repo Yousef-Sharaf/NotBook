@@ -1,0 +1,43 @@
+# Production on any Docker host (a small VPS is plenty): the published image behind
+# Caddy, which gets and renews the HTTPS certificate automatically.
+#   1. Point your domain's DNS A/AAAA record at the server.
+#   2. Put .env next to this file (from .env.example) and set DOMAIN, Jwt__SigningKey,
+#      App__PublicUrl=https://$DOMAIN and any email / Google settings.
+#   3. docker compose -f docker-compose.prod.yml up -d
+# Upgrade: docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compose.prod.yml up -d
+services:
+  notbook:
+    image: ${NOTBOOK_IMAGE:-ghcr.io/OWNER/notbook:latest}
+    env_file: .env
+    environment:
+      ForwardedHeaders__Enabled: "true"
+    volumes:
+      - notbook-data:/data
+    # Not published to the host: only Caddy talks to it.
+    expose:
+      - "8080"
+    restart: unless-stopped
+    # One instance only: live sessions and presence are held in memory (see README).
+    deploy:
+      replicas: 1
+
+  caddy:
+    image: caddy:2-alpine
+    depends_on:
+      - notbook
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    restart: unless-stopped
+
+volumes:
+  notbook-data:
+  caddy-data:
+  caddy-config:

@@ -1,0 +1,140 @@
+<div class="nb-appear">
+  <nb-page-header title="Users" subtitle="Search accounts and guests, unlock sign-ins, and manage roles." />
+
+  <section class="nb-card">
+    <form class="filters" [formGroup]="filters" (ngSubmit)="load()" role="search">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+        <mat-label>Search name or email</mat-label>
+        <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+        <input matInput type="search" formControlName="search" maxlength="100" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Type</mat-label>
+        <mat-select formControlName="kind">
+          <mat-option value="all">All users</mat-option>
+          <mat-option value="accounts">Accounts</mat-option>
+          <mat-option value="guests">Guests</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Role</mat-label>
+        <mat-select formControlName="role">
+          <mat-option value="">Any role</mat-option>
+          <mat-option value="User">User</mat-option>
+          <mat-option value="Admin">Admin</mat-option>
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Status</mat-label>
+        <mat-select formControlName="lockedOnly">
+          <mat-option [value]="false">Any status</mat-option>
+          <mat-option [value]="true">Locked out</mat-option>
+        </mat-select>
+      </mat-form-field>
+    </form>
+
+    @if (error(); as message) {
+      <nb-error-state [message]="message" (retry)="load()" />
+    } @else if (result(); as r) {
+      @if (r.totalCount === 0) {
+        <nb-empty-state icon="person_search" title="No users match" description="Try a different search or clear the filters." />
+      } @else {
+        <div class="table-wrap" [class.loading]="loading()" [attr.aria-busy]="loading()">
+          <table mat-table [dataSource]="r.items" matSort [matSortActive]="sort().active" [matSortDirection]="sort().direction" (matSortChange)="onSort($event)">
+            <caption class="nb-visually-hidden">Users</caption>
+
+            <ng-container matColumnDef="displayName">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by name">User</th>
+              <td mat-cell *matCellDef="let u">
+                <div class="who">
+                  <span class="name">{{ u.displayName }} @if (isSelf(u)) {<span class="nb-muted">(you)</span>}</span>
+                  <span class="nb-muted small">{{ u.email ?? '—' }}</span>
+                </div>
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="kind">
+              <th mat-header-cell *matHeaderCellDef>Type</th>
+              <td mat-cell *matCellDef="let u">
+                @if (u.isGuest) {
+                  <span class="pill">Guest</span>
+                } @else if (u.role === 'Admin') {
+                  <span class="pill pill--primary">Admin</span>
+                } @else {
+                  <span class="pill">Account</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let u">
+                @if (isLocked(u)) {
+                  <span class="pill pill--error">Locked</span>
+                } @else if (!u.isGuest && !u.emailConfirmed) {
+                  <span class="pill pill--warn">Unconfirmed</span>
+                } @else {
+                  <span class="pill pill--ok">Active</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="createdAt">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by join date">Joined</th>
+              <td mat-cell *matCellDef="let u">{{ u.createdAt | date: 'mediumDate' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="lastSeen">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header sortActionDescription="Sort by last seen">Last seen</th>
+              <td mat-cell *matCellDef="let u">{{ u.lastSeenAtUtc ? (u.lastSeenAtUtc | date: 'short') : '—' }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef><span class="nb-visually-hidden">Actions</span></th>
+              <td mat-cell *matCellDef="let u" class="actions">
+                <button
+                  mat-icon-button
+                  type="button"
+                  [matMenuTriggerFor]="menu"
+                  [disabled]="working() === u.id"
+                  [attr.aria-label]="'Actions for ' + u.displayName"
+                >
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu" xPosition="before">
+                  @if (isLocked(u)) {
+                    <button mat-menu-item type="button" (click)="unlock(u)"><mat-icon>lock_open</mat-icon>Unlock sign-in</button>
+                  }
+                  @if (!u.isGuest && !isSelf(u)) {
+                    @if (u.role === 'Admin') {
+                      <button mat-menu-item type="button" (click)="setRole(u, 'User')"><mat-icon>remove_moderator</mat-icon>Remove admin</button>
+                    } @else {
+                      <button mat-menu-item type="button" (click)="setRole(u, 'Admin')"><mat-icon>add_moderator</mat-icon>Make admin</button>
+                    }
+                  }
+                  <button mat-menu-item type="button" (click)="revoke(u)"><mat-icon>devices</mat-icon>Sign out everywhere</button>
+                </mat-menu>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="columns"></tr>
+            <tr mat-row *matRowDef="let row; columns: columns"></tr>
+          </table>
+        </div>
+        <mat-paginator
+          [length]="r.totalCount"
+          [pageIndex]="r.page - 1"
+          [pageSize]="pageSize()"
+          [pageSizeOptions]="[10, 20, 50, 100]"
+          (page)="onPage($event)"
+          aria-label="User pages"
+        />
+      }
+    } @else {
+      <div aria-busy="true">
+        <span class="nb-visually-hidden" role="status">Loading users</span>
+        <nb-skeleton height="52px" [lines]="6" />
+      </div>
+    }
+  </section>
+</div>

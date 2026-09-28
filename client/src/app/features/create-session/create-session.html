@@ -1,0 +1,84 @@
+<div class="page nb-appear">
+  <nb-page-header title="Create a session" subtitle="Choose your rhythm, then share the code with your group." />
+
+  @if (!auth.isVerified()) {
+    <div class="notice" role="status">
+      <mat-icon aria-hidden="true">mark_email_unread</mat-icon>
+      <div>
+        <strong>Confirm your email first</strong>
+        <p>We sent a link to {{ auth.user()?.email }}. Hosting unlocks as soon as you confirm it.</p>
+      </div>
+      <button mat-stroked-button type="button" (click)="resend()" [disabled]="resending()">
+        <nb-busy-label [busy]="resending()" busyText="Sending…">Resend link</nb-busy-label>
+      </button>
+    </div>
+  }
+
+  <form class="nb-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (error(); as message) {
+      <div class="error" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ message }}</div>
+    }
+
+    <mat-form-field appearance="outline">
+      <mat-label>Session name (optional)</mat-label>
+      <input matInput formControlName="name" maxlength="100" placeholder="e.g. Thesis writing crew" />
+      <mat-hint align="end">{{ form.controls.name.value.length }}/100</mat-hint>
+    </mat-form-field>
+
+    <fieldset class="presets">
+      <legend>Presets</legend>
+      <div class="nb-cluster">
+        @for (p of presets; track p.label) {
+          <button
+            mat-stroked-button
+            type="button"
+            class="preset"
+            [class.selected]="activePreset() === p.label"
+            [attr.aria-pressed]="activePreset() === p.label"
+            (click)="applyPreset(p)"
+          >
+            {{ p.label }} · {{ p.work }}/{{ p.break }}
+          </button>
+        }
+      </div>
+    </fieldset>
+
+    <div class="durations">
+      <mat-form-field appearance="outline">
+        <mat-label>Work (minutes)</mat-label>
+        <input matInput type="number" inputmode="numeric" formControlName="workDuration" min="25" max="480" />
+        <mat-hint>25–480</mat-hint>
+        @if (form.controls.workDuration.invalid) {
+          <mat-error>Enter 25 to 480 minutes.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Break (minutes)</mat-label>
+        <input
+          matInput
+          type="number"
+          inputmode="numeric"
+          formControlName="breakDuration"
+          min="0"
+          [max]="maxBreak()"
+          [attr.aria-invalid]="form.hasError('breakRatio') || form.controls.breakDuration.invalid"
+        />
+        <mat-hint>0–{{ maxBreak() }} (at most 20% of work)</mat-hint>
+        @if (form.controls.breakDuration.invalid) {
+          <mat-error>Enter 0 to 90 minutes.</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    @if (form.hasError('breakRatio')) {
+      <p class="ratio-error" role="alert">Break must be 20% or less of the work time — at most {{ maxBreak() }} minutes.</p>
+    }
+
+    <div class="actions">
+      <button mat-flat-button type="submit" [disabled]="busy() || !auth.isVerified()">
+        <nb-busy-label [busy]="busy()" busyText="Creating…"><mat-icon>rocket_launch</mat-icon>Create session</nb-busy-label>
+      </button>
+    </div>
+  </form>
+</div>

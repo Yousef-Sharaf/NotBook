@@ -1,0 +1,108 @@
+<a class="nb-skip-link" href="#main">Skip to main content</a>
+
+<header class="header">
+  @if (navigating()) {
+    <mat-progress-bar mode="indeterminate" class="route-progress" aria-label="Loading page" />
+  }
+  <div class="nb-container bar">
+    @if (nav().length) {
+      <button
+        mat-icon-button
+        type="button"
+        class="menu-toggle"
+        (click)="mobileNavOpen.set(!mobileNavOpen())"
+        [attr.aria-expanded]="mobileNavOpen()"
+        aria-controls="primary-nav"
+        [attr.aria-label]="mobileNavOpen() ? 'Close navigation' : 'Open navigation'"
+      >
+        <mat-icon>{{ mobileNavOpen() ? 'close' : 'menu' }}</mat-icon>
+      </button>
+    }
+
+    <a routerLink="/" class="brand" aria-label="NotBook home">
+      <span class="logo" aria-hidden="true"><mat-icon>timer</mat-icon></span>
+      <span>NotBook</span>
+    </a>
+
+    @if (nav().length) {
+      <nav id="primary-nav" class="nav" [class.open]="mobileNavOpen()" aria-label="Primary">
+        @for (item of nav(); track item.path) {
+          <a
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
+            ariaCurrentWhenActive="page"
+            class="nav-link"
+          >
+            <mat-icon aria-hidden="true">{{ item.icon }}</mat-icon>
+            {{ item.label }}
+          </a>
+        }
+      </nav>
+    }
+
+    <span class="spacer"></span>
+
+    <nb-theme-toggle />
+
+    @if (auth.user(); as user) {
+      <button
+        mat-button
+        type="button"
+        class="user-button"
+        [matMenuTriggerFor]="userMenu"
+        [attr.aria-label]="'Account menu for ' + user.displayName"
+      >
+        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+        <span class="user-name">{{ user.displayName }}</span>
+        <mat-icon aria-hidden="true" iconPositionEnd>expand_more</mat-icon>
+      </button>
+      <mat-menu #userMenu="matMenu" xPosition="before">
+        <div class="menu-identity" role="presentation">
+          <strong>{{ user.displayName }}</strong>
+          <span class="nb-muted">{{ user.isGuest ? 'Guest' : user.email }}</span>
+        </div>
+        <mat-divider />
+        @if (user.isGuest) {
+          <a mat-menu-item routerLink="/register" [queryParams]="{ upgrade: 1 }">
+            <mat-icon>upgrade</mat-icon>
+            <span>Create an account</span>
+          </a>
+        } @else {
+          <a mat-menu-item routerLink="/account">
+            <mat-icon>manage_accounts</mat-icon>
+            <span>Account settings</span>
+          </a>
+        }
+        <button mat-menu-item type="button" (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          <span>Sign out</span>
+        </button>
+      </mat-menu>
+    } @else {
+      <a mat-button routerLink="/login">Sign in</a>
+      <a mat-flat-button routerLink="/register" class="hide-xs">Get started</a>
+    }
+  </div>
+</header>
+
+@if (auth.isAccount() && !auth.isVerified()) {
+  <div class="verify-banner" role="status">
+    <div class="nb-container verify-inner">
+      <mat-icon aria-hidden="true">mark_email_unread</mat-icon>
+      <span>Confirm your email to start hosting sessions.</span>
+      <a routerLink="/account">Resend link</a>
+    </div>
+  </div>
+}
+
+<main id="main" class="nb-container main" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="footer">
+  <div class="nb-container footer-inner">
+    <span>© {{ year }} NotBook — focus together.</span>
+    <span class="nb-muted">Pomodoro sessions for teams and friends.</span>
+  </div>
+</footer>

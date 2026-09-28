@@ -1,0 +1,15 @@
+# Automatic HTTPS (Let's Encrypt) for $DOMAIN, proxying to the app container.
+# WebSockets (SignalR) and X-Forwarded-For/Proto are handled by reverse_proxy.
+{$DOMAIN} {
+	encode zstd gzip
+
+	reverse_proxy notbook:8080 {
+		health_uri /health/live
+		health_interval 30s
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

@@ -1,6 +1,105 @@
-@NotBook.APIs_HostAddress = http://localhost:5055
+@host = http://localhost:5055
+# Paste the "token" from any sign-in response here.
+@token = paste-an-access-token
 
-GET {{NotBook.APIs_HostAddress}}/weatherforecast/
-Accept: application/json
+### Which sign-in methods are enabled
+GET {{host}}/api/auth/config
 
-###
+### Register (sets the nb_refresh HttpOnly cookie; body has the access token)
+POST {{host}}/api/auth/register
+Content-Type: application/json
+
+{ "email": "ann@example.com", "password": "Passw0rd!", "displayName": "Ann" }
+
+### Login — the seeded demo account in Development
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{ "email": "demo@notbook.local", "password": "Demo12345" }
+
+### Guest
+POST {{host}}/api/auth/guest
+Content-Type: application/json
+
+{ "displayName": "Guest" }
+
+### Dev login (Development only; pre-confirmed account)
+POST {{host}}/api/auth/dev-login
+Content-Type: application/json
+
+{ "displayName": "Dev User" }
+
+### Refresh (uses the cookie from a sign-in above)
+POST {{host}}/api/auth/refresh
+
+### Me
+GET {{host}}/api/auth/me
+Authorization: Bearer {{token}}
+
+### Confirm email (userId + token come from the link in the logged email)
+POST {{host}}/api/auth/confirm-email
+Content-Type: application/json
+
+{ "userId": "00000000-0000-0000-0000-000000000000", "token": "from-the-email-link" }
+
+### Forgot password (always 202)
+POST {{host}}/api/auth/forgot-password
+Content-Type: application/json
+
+{ "email": "ann@example.com" }
+
+### Reset password
+POST {{host}}/api/auth/reset-password
+Content-Type: application/json
+
+{ "email": "ann@example.com", "token": "from-the-email-link", "newPassword": "N3wPassword" }
+
+### Change password
+POST {{host}}/api/auth/change-password
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "currentPassword": "Passw0rd!", "newPassword": "N3wPassword" }
+
+### Logout this device
+POST {{host}}/api/auth/logout
+
+### Logout every device
+POST {{host}}/api/auth/logout-all
+Authorization: Bearer {{token}}
+
+### Create a session (non-guest, confirmed email)
+POST {{host}}/api/sessions
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Study group", "workDuration": 25, "breakDuration": 5 }
+
+### My sessions — paged, filtered, searched, sorted
+GET {{host}}/api/sessions/mine?page=1&pageSize=10&status=Active&search=study&sort=-createdAt
+Authorization: Bearer {{token}}
+
+### Validate a join code
+POST {{host}}/api/sessions/join
+Content-Type: application/json
+
+{ "joinCode": "ABC123" }
+
+### Current live session (200 or 204)
+GET {{host}}/api/sessions/current
+Authorization: Bearer {{token}}
+
+### Stats totals
+GET {{host}}/api/stats/me
+Authorization: Bearer {{token}}
+
+### Focus history — paged, date-filtered, sorted
+GET {{host}}/api/stats/me/history?page=1&pageSize=20&fromUtc=2026-01-01&sort=-completedAt
+Authorization: Bearer {{token}}
+
+### Admin: users (Admin role)
+GET {{host}}/api/admin/users?page=1&pageSize=20&search=ann&isGuest=false&sort=-lastSeen
+Authorization: Bearer {{token}}
+
+### Health
+GET {{host}}/health/ready

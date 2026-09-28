@@ -1,0 +1,27 @@
+# Keep the build context small and free of secrets/local state.
+.git
+.github
+.vs
+.vscode
+.idea
+**/bin
+**/obj
+**/*.user
+**/*.db
+**/*.db-shm
+**/*.db-wal
+.env
+.env.*
+!.env.example
+
+client/node_modules
+client/dist
+client/.angular
+client/tmp
+
+NotBook.Solution/NotBook.APIs/wwwroot/*
+!NotBook.Solution/NotBook.APIs/wwwroot/.gitkeep
+
+PLAN.md
+docker-compose*.yml
+deploy/

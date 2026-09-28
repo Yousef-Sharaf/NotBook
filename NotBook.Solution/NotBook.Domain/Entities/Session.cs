@@ -11,6 +11,7 @@ namespace NotBook.Domain.Entities
         public int WorkDuration { get; set; } = 25;
         public int BreakDuration { get; set; } = 5;
         public Guid CreatedByUserId { get; set; }
+        public DateTime? EndedAtUtc { get; set; }
 
         //FK
         public Guid UpdatedByUserId { get; set; }
