@@ -1,6 +1,6 @@
 # Fly.io: one small machine + a 1 GB volume for SQLite (≈ $2–4/month).
 # Setup steps are in README.md → "Deploy to Fly.io". Rename `app` to your own.
-app = "notbook-CHANGE-ME"
+app = "notbook-sharaf"
 primary_region = "fra"
 
 # Deploy from the repo root (build context = whole repo):
