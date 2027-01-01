@@ -7,7 +7,7 @@
 # Upgrade: docker compose -f docker-compose.prod.yml pull && docker compose -f docker-compose.prod.yml up -d
 services:
   notbook:
-    image: ${NOTBOOK_IMAGE:-ghcr.io/OWNER/notbook:latest}
+    image: ${NOTBOOK_IMAGE:-ghcr.io/yousef-sharaf/notbook:latest}
     env_file: .env
     environment:
       ForwardedHeaders__Enabled: "true"

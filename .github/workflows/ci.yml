@@ -130,14 +130,38 @@ jobs:
     if: vars.DEPLOY_HOST != ''
     runs-on: ubuntu-latest
     environment: production
+    permissions:
+      contents: read
+      packages: read
     steps:
-      - uses: appleboy/ssh-action@v1
+      - uses: actions/checkout@v4
+
+      - name: Copy compose and Caddy config to VPS
+        uses: appleboy/scp-action@v0.1.7
         with:
           host: ${{ vars.DEPLOY_HOST }}
           username: ${{ vars.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
+          source: "docker-compose.prod.yml,deploy/Caddyfile"
+          target: "~/notbook"
+
+      - name: Pull image and restart services
+        uses: appleboy/ssh-action@v1
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GHCR_USER: ${{ github.actor }}
+          NOTBOOK_IMAGE: ghcr.io/${{ github.repository_owner }}/notbook:latest
+        with:
+          host: ${{ vars.DEPLOY_HOST }}
+          username: ${{ vars.DEPLOY_USER }}
+          key: ${{ secrets.DEPLOY_SSH_KEY }}
+          envs: GHCR_TOKEN,GHCR_USER,NOTBOOK_IMAGE
           script: |
+            set -e
             cd ~/notbook
-            docker compose -f docker-compose.prod.yml pull
-            docker compose -f docker-compose.prod.yml up -d
+            IMAGE_LOWER=$(echo "$NOTBOOK_IMAGE" | tr '[:upper:]' '[:lower:]')
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            NOTBOOK_IMAGE="$IMAGE_LOWER" docker compose -f docker-compose.prod.yml pull
+            NOTBOOK_IMAGE="$IMAGE_LOWER" docker compose -f docker-compose.prod.yml up -d
+            docker logout ghcr.io
             docker image prune -f
